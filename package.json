@@ -1,0 +1,21 @@
+{
+  "name": "url-detox",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc && vite build && vite build -c vite.content.config.ts && npx tsx scripts/generate-rules.ts && npx tsx scripts/generate-manifest.ts",
+    "preview": "vite preview"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.56.1",
+    "@types/chrome": "^0.1.30",
+    "@types/node": "^24.10.1",
+    "@types/webextension-polyfill": "^0.12.4",
+    "tsx": "^4.20.6",
+    "typescript": "~5.9.3",
+    "vite": "^7.2.2",
+    "webextension-polyfill": "^0.12.0"
+  }
+}
