@@ -2,6 +2,8 @@
 
 URL Detox is a browser extension that cleans URLs by removing tracking parameters and unshortens link shorteners. It works locally in your browser and does not collect or transmit any user data.
 
+![Demo](public/url-detox.gif)
+
 ## Features
 - Removes tracking parameters from URLs using ClearURLs rules
 - Unshortens links from hundreds of known shortener domains
