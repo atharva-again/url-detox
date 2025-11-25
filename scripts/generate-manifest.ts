@@ -47,6 +47,17 @@ function generateManifest() {
         background: browser === 'firefox'
             ? { scripts: ['background.js'], type: 'module' }
             : { service_worker: 'background.js', type: 'module' },
+        ...(browser === 'firefox' ? {
+            browser_specific_settings: {
+                gecko: {
+                    id: 'url-detox@atharvaverma.dev',
+                    strict_min_version: '113.0',
+                    data_collection_permissions: {
+                        required: ['none']
+                    }
+                }
+            }
+        } : {}),
         declarative_net_request: {
             rule_resources: [{
                 id: 'ruleset_1',
@@ -68,3 +79,41 @@ function generateManifest() {
 const manifest = generateManifest();
 fs.writeFileSync(path.join(outDir, 'manifest.json'), JSON.stringify(manifest, null, 2));
 console.log(`Generated manifest.json in ${outDir}`);
+
+// Remove README/demo GIF from the packaged output if present. This file is
+// meant only for the project's README on GitHub and should not be shipped
+// inside the browser extension bundles.
+const gifName = 'url-detox.gif';
+const gifPath = path.join(outDir, gifName);
+try {
+    if (fs.existsSync(gifPath)) {
+        fs.unlinkSync(gifPath);
+        console.log(`Removed ${gifName} from ${outDir}`);
+    }
+} catch (err) {
+    // Non-fatal: log and continue
+    console.warn(`Could not remove ${gifName} from ${outDir}:`, err);
+}
+
+// Also attempt to remove the GIF from any other existing build output
+// directories under `dist/` (leftover copies from prior builds).
+try {
+    const distRoot = path.resolve(__dirname, '../dist');
+    if (fs.existsSync(distRoot)) {
+        const children = fs.readdirSync(distRoot, { withFileTypes: true });
+        for (const c of children) {
+            if (!c.isDirectory()) continue;
+            const candidate = path.join(distRoot, c.name, gifName);
+            try {
+                if (fs.existsSync(candidate)) {
+                    fs.unlinkSync(candidate);
+                    console.log(`Removed ${gifName} from ${path.join(distRoot, c.name)}`);
+                }
+            } catch (e) {
+                console.warn(`Could not remove ${gifName} from ${path.join(distRoot, c.name)}:`, e);
+            }
+        }
+    }
+} catch (e) {
+    // Non-fatal
+}
